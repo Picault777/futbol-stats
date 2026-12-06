@@ -4,43 +4,91 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fútbol Stats</title>
+<title>Fútbol Stats v0.5</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:24px 16px;background:#101827;color:#f8fafc;font-family:Arial,sans-serif}
-.container{max-width:950px;margin:auto}
-h1{color:#38d99b;margin-bottom:5px}
-.subtitle,.muted{color:#aab6c8}
-.panel,.player{background:#1c293b;border:1px solid #304158;border-radius:12px;padding:18px;margin:18px 0}
-.grid,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
-label{display:block;font-size:13px;color:#b9c6d8}
-input,select{width:100%;margin-top:6px;padding:11px;border-radius:7px;border:1px solid #43536b;background:#101827;color:white}
-button{background:#38d99b;color:#10251e;border:0;border-radius:7px;padding:11px 15px;font-weight:bold;cursor:pointer;margin:8px 5px 0 0}
+body{margin:0;padding:22px 15px;background:#101827;color:#f8fafc;font-family:Arial,sans-serif}
+.container{max-width:1000px;margin:auto}
+h1{color:#38d99b;margin-bottom:4px}
+.muted{color:#aab6c8}
+.panel,.player{background:#1c293b;border:1px solid #304158;border-radius:12px;padding:17px;margin:17px 0}
+.grid,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:11px}
+label{display:block;color:#b9c6d8;font-size:13px}
+input,select{width:100%;margin-top:6px;padding:11px;border:1px solid #43536b;border-radius:7px;background:#101827;color:white}
+button{border:0;border-radius:7px;padding:11px 15px;background:#38d99b;color:#10251e;font-weight:bold;cursor:pointer;margin:8px 5px 0 0}
 .secondary{background:#43536b;color:white}
-.delete{background:#ef6262;color:white}
-.stat{background:#101827;padding:14px;border-radius:9px}
-.stat strong{display:block;font-size:24px;color:#38d99b}
-.player h3{margin-top:0}
-table{width:100%;border-collapse:collapse;margin-top:12px}
-th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #304158}
+.danger{background:#ef6262;color:white}
+.stat{background:#101827;padding:13px;border-radius:8px}
+.stat strong{display:block;font-size:23px;color:#38d99b}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{margin:0}
+.tabs button.active{background:#38d99b}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #304158}
 th{color:#38d99b}
 .table-wrap{overflow-x:auto}
-.rank{color:#38d99b;font-weight:bold}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>⚽ FÚTBOL STATS</h1>
-<p class="subtitle">Estadísticas y rendimiento de tu plantilla · v0.4</p>
+<p class="muted">Gestión de clubes, equipos y estadísticas · v0.5</p>
 
 <section class="panel">
+<h2>Mi espacio</h2>
+<div class="grid">
+<label>Club
+<select id="clubSelect"></select>
+</label>
+<label>Equipo
+<select id="teamSelect"></select>
+</label>
+<label>Temporada
+<select id="seasonSelect"></select>
+</label>
+</div>
+<button onclick="addClub()">+ Crear club</button>
+<button onclick="addTeam()">+ Crear equipo</button>
+<button onclick="addSeason()">+ Crear temporada</button>
+<p class="muted" id="currentInfo"></p>
+</section>
+
+<div class="tabs">
+<button class="active" id="tabDashboard" onclick="showTab('dashboard')">Resumen</button>
+<button class="secondary" id="tabPlayers" onclick="showTab('players')">Jugadores</button>
+<button class="secondary" id="tabManage" onclick="showTab('manage')">Gestión</button>
+</div>
+
+<section id="dashboard">
+<div class="panel">
+<h2>Resumen del equipo</h2>
+<div class="stats" id="totals"></div>
+</div>
+<div class="panel">
+<h2>🏆 Máximos goleadores</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Jugador</th><th>Goles</th><th>Partidos</th></tr></thead>
+<tbody id="ranking"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="players" class="hidden">
+<div class="panel">
 <h2 id="formTitle">Añadir jugador</h2>
 <form id="playerForm">
 <div class="grid">
 <label>Nombre<input id="name" required></label>
 <label>Dorsal<input id="number" type="number" min="0"></label>
-<label>Posición<select id="position"><option>Portero</option><option>Defensa</option><option>Centrocampista</option><option>Delantero</option></select></label>
+<label>Posición
+<select id="position">
+<option>Portero</option><option>Defensa</option>
+<option>Centrocampista</option><option>Delantero</option>
+</select>
+</label>
 <label>Partidos<input id="matches" type="number" min="0" value="0" required></label>
 <label>Goles<input id="goals" type="number" min="0" value="0" required></label>
 <label>Asistencias<input id="assists" type="number" min="0" value="0" required></label>
@@ -48,94 +96,165 @@ th{color:#38d99b}
 <label>Rojas<input id="red" type="number" min="0" value="0" required></label>
 </div>
 <button type="submit" id="submitBtn">Añadir jugador</button>
-<button type="button" class="secondary" id="cancelBtn" hidden onclick="cancelEdit()">Cancelar edición</button>
+<button type="button" class="secondary hidden" id="cancelBtn" onclick="resetForm()">Cancelar</button>
 </form>
-</section>
-
-<section class="panel">
-<h2>Estadísticas de la plantilla</h2>
-<div class="stats" id="totals"></div>
-</section>
-
-<section class="panel">
-<h2>🏆 Clasificación de goleadores</h2>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Pos.</th><th>Jugador</th><th>Goles</th><th>Partidos</th><th>Goles/partido</th></tr></thead>
-<tbody id="ranking"></tbody>
-</table>
 </div>
-<h2>🎯 Clasificación de asistentes</h2>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Pos.</th><th>Jugador</th><th>Asistencias</th></tr></thead>
-<tbody id="assistRanking"></tbody>
-</table>
-</div>
-</section>
-
-<section class="panel">
-<h2>Buscar y filtrar jugadores</h2>
-<div class="filters">
-<label>Buscar por nombre o dorsal<input id="search" placeholder="Ej. 10 o Marcos" oninput="render()"></label>
-<label>Filtrar por posición
-<select id="filterPosition" onchange="render()">
-<option value="">Todas las posiciones</option>
-<option>Portero</option><option>Defensa</option>
-<option>Centrocampista</option><option>Delantero</option>
-</select></label>
-</div>
-</section>
-
-<section class="panel">
-<h2>📥 Exportar plantilla</h2>
-<p class="muted">Descarga las estadísticas en CSV para abrirlas con Excel.</p>
-<button onclick="exportCSV()">Exportar a CSV</button>
-</section>
-
+<div class="panel">
 <h2>Plantilla</h2>
-<div id="players"></div>
+<input id="search" placeholder="Buscar jugador..." oninput="renderPlayers()">
+<div id="playerList"></div>
+</div>
+</section>
+
+<section id="manage" class="hidden">
+<div class="panel">
+<h2>Gestión de clubes</h2>
+<p class="muted">Crea clubes diferentes y administra sus equipos.</p>
+<div id="clubList"></div>
+</div>
+<div class="panel">
+<h2>Gestión de temporadas</h2>
+<p class="muted">Las estadísticas quedan asociadas al equipo y temporada seleccionados.</p>
+<div id="seasonInfo"></div>
+</div>
+<div class="panel">
+<h2>Respaldo de datos</h2>
+<p class="muted">Descarga una copia de seguridad de todos tus clubes, equipos y jugadores.</p>
+<button onclick="exportBackup()">Descargar copia de seguridad</button>
+<button class="secondary" onclick="document.getElementById('backupFile').click()">Importar copia</button>
+<input class="hidden" id="backupFile" type="file" accept=".json,application/json">
+</div>
+</section>
 </div>
 
 <script>
-const KEY="futbolStatsPlayers";
-let players=[];
-let editingIndex=null;
+const STORAGE="futbolStatsV05";
+let db={clubs:[],activeClub:null,activeTeam:null,activeSeason:null};
+let editingId=null;
 
-try {
- players=JSON.parse(localStorage.getItem(KEY)||"[]");
- if(!Array.isArray(players))players=[];
-} catch(e){players=[];}
-
-if(!players.length){
- try{
-  const old=JSON.parse(localStorage.getItem("footballStats")||"[]");
-  if(Array.isArray(old)){
-   players=old.map(p=>({
-    name:p.name||p.nombre||"Jugador",number:"",
-    position:"Centrocampista",
-    matches:Number(p.matches??p.partidos??0),
-    goals:Number(p.goals??p.goles??0),
-    assists:0,yellow:0,red:0
-   }));
-  }
- }catch(e){}
-}
-
-function escapeHTML(v){
- return String(v).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
+function id(){return "id-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)}
+function safeName(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 function save(){
- localStorage.setItem(KEY,JSON.stringify(players));
+ localStorage.setItem(STORAGE,JSON.stringify(db));
  render();
 }
 
+function load(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(STORAGE)||"null");
+  if(saved&&Array.isArray(saved.clubs)){db=saved;return;}
+ }catch(e){}
+ 
+ // Recuperar jugadores de versiones anteriores.
+ let old=[];
+ try{
+  old=JSON.parse(localStorage.getItem("futbolStatsPlayers")||"[]");
+  if(!Array.isArray(old))old=[];
+ }catch(e){}
+ 
+ if(!old.length){
+  try{
+   const legacy=JSON.parse(localStorage.getItem("footballStats")||"[]");
+   if(Array.isArray(legacy)){
+    old=legacy.map(p=>({
+     name:p.name||p.nombre||"Jugador",number:"",
+     position:"Centrocampista",
+     matches:Number(p.matches??p.partidos??0),
+     goals:Number(p.goals??p.goles??0),
+     assists:0,yellow:0,red:0
+    }));
+   }
+  }catch(e){}
+ }
+
+ const season={id:id(),name:"2026/27",players:old.map(p=>({
+  id:id(),name:p.name||"Jugador",number:p.number||"",
+  position:p.position||"Centrocampista",
+  matches:Number(p.matches||0),goals:Number(p.goals||0),
+  assists:Number(p.assists||0),yellow:Number(p.yellow||0),red:Number(p.red||0)
+ }))};
+ const team={id:id(),name:"Primer equipo",seasons:[season]};
+ const club={id:id(),name:"Mi primer club",teams:[team]};
+ db={clubs:[club],activeClub:club.id,activeTeam:team.id,activeSeason:season.id};
+ save();
+}
+
+function currentClub(){return db.clubs.find(c=>c.id===db.activeClub)}
+function currentTeam(){return currentClub()?.teams.find(t=>t.id===db.activeTeam)}
+function currentSeason(){return currentTeam()?.seasons.find(s=>s.id===db.activeSeason)}
+function players(){return currentSeason()?.players||[]}
+
+function addClub(){
+ const name=prompt("Nombre del nuevo club:");
+ if(!name||!name.trim())return;
+ const season={id:id(),name:"2026/27",players:[]};
+ const team={id:id(),name:"Primer equipo",seasons:[season]};
+ const club={id:id(),name:name.trim(),teams:[team]};
+ db.clubs.push(club);
+ db.activeClub=club.id;db.activeTeam=team.id;db.activeSeason=season.id;
+ save();
+}
+
+function addTeam(){
+ const club=currentClub();
+ if(!club)return;
+ const name=prompt("Nombre del nuevo equipo:");
+ if(!name||!name.trim())return;
+ const season={id:id(),name:"2026/27",players:[]};
+ const team={id:id(),name:name.trim(),seasons:[season]};
+ club.teams.push(team);
+ db.activeTeam=team.id;db.activeSeason=season.id;
+ save();
+}
+
+function addSeason(){
+ const team=currentTeam();
+ if(!team)return;
+ const name=prompt("Nombre de la temporada (ej. 2027/28):");
+ if(!name||!name.trim())return;
+ if(team.seasons.some(s=>s.name.toLowerCase()===name.trim().toLowerCase())){
+  alert("Esa temporada ya existe en este equipo.");return;
+ }
+ const season={id:id(),name:name.trim(),players:[]};
+ team.seasons.push(season);
+ db.activeSeason=season.id;
+ save();
+}
+
+function renderSelectors(){
+ const clubSelect=document.getElementById("clubSelect");
+ clubSelect.innerHTML=db.clubs.map(c=>`<option value="${c.id}">${safeName(c.name)}</option>`).join("");
+ if(!currentClub()&&db.clubs.length)db.activeClub=db.clubs[0].id;
+ clubSelect.value=db.activeClub||"";
+ const club=currentClub();
+ if(club&&!club.teams.some(t=>t.id===db.activeTeam))db.activeTeam=club.teams[0]?.id;
+ const team=currentTeam();
+ document.getElementById("teamSelect").innerHTML=(club?.teams||[]).map(t=>`<option value="${t.id}">${safeName(t.name)}</option>`).join("");
+ document.getElementById("teamSelect").value=db.activeTeam||"";
+ if(team&&!team.seasons.some(s=>s.id===db.activeSeason))db.activeSeason=team.seasons[0]?.id;
+ document.getElementById("seasonSelect").innerHTML=(team?.seasons||[]).map(s=>`<option value="${s.id}">${safeName(s.name)}</option>`).join("");
+ document.getElementById("seasonSelect").value=db.activeSeason||"";
+ document.getElementById("currentInfo").textContent=club?club.name+" · "+(team?.name||"")+" · "+(currentSeason()?.name||""):"Crea tu primer club";
+}
+
+document.getElementById("clubSelect").onchange=e=>{
+ db.activeClub=e.target.value;
+ const c=currentClub();db.activeTeam=c?.teams[0]?.id||null;
+ db.activeSeason=currentTeam()?.seasons[0]?.id||null;save();
+};
+document.getElementById("teamSelect").onchange=e=>{
+ db.activeTeam=e.target.value;db.activeSeason=currentTeam()?.seasons[0]?.id||null;save();
+};
+document.getElementById("seasonSelect").onchange=e=>{
+ db.activeSeason=e.target.value;save();
+};
+
 document.getElementById("playerForm").addEventListener("submit",e=>{
  e.preventDefault();
+ const season=currentSeason();if(!season)return alert("Crea o selecciona una temporada.");
  const p={
+  id:editingId||id(),
   name:document.getElementById("name").value.trim(),
   number:document.getElementById("number").value,
   position:document.getElementById("position").value,
@@ -145,107 +264,111 @@ document.getElementById("playerForm").addEventListener("submit",e=>{
   yellow:Number(document.getElementById("yellow").value),
   red:Number(document.getElementById("red").value)
  };
- if(editingIndex===null)players.push(p);
- else players[editingIndex]=p;
- resetForm();
- save();
+ if(editingId){
+  const i=season.players.findIndex(x=>x.id===editingId);
+  if(i>=0)season.players[i]=p;
+ }else season.players.push(p);
+ resetForm();save();
 });
 
-function editPlayer(i){
- const p=players[i];
- editingIndex=i;
- ["name","number","position","matches","goals","assists","yellow","red"].forEach(k=>{
-  document.getElementById(k).value=p[k]??"";
- });
+function editPlayer(playerId){
+ const p=players().find(x=>x.id===playerId);if(!p)return;
+ editingId=playerId;
+ ["name","number","position","matches","goals","assists","yellow","red"].forEach(k=>document.getElementById(k).value=p[k]??"");
  document.getElementById("formTitle").textContent="Editar jugador";
  document.getElementById("submitBtn").textContent="Guardar cambios";
- document.getElementById("cancelBtn").hidden=false;
- window.scrollTo({top:0,behavior:"smooth"});
+ document.getElementById("cancelBtn").classList.remove("hidden");
+ showTab("players");window.scrollTo({top:0,behavior:"smooth"});
 }
-
 function resetForm(){
  document.getElementById("playerForm").reset();
  ["matches","goals","assists","yellow","red"].forEach(k=>document.getElementById(k).value=0);
- editingIndex=null;
+ editingId=null;
  document.getElementById("formTitle").textContent="Añadir jugador";
  document.getElementById("submitBtn").textContent="Añadir jugador";
- document.getElementById("cancelBtn").hidden=true;
+ document.getElementById("cancelBtn").classList.add("hidden");
 }
-function cancelEdit(){resetForm();}
-
-function removePlayer(i){
- if(confirm("¿Quieres eliminar a "+players[i].name+"?")){
-  players.splice(i,1);
-  resetForm();
+function removePlayer(playerId){
+ const p=players().find(x=>x.id===playerId);
+ if(p&&confirm("¿Eliminar a "+p.name+"?")){
+  const season=currentSeason();
+  season.players=season.players.filter(x=>x.id!==playerId);
   save();
  }
 }
 
-function exportCSV(){
- const headers=["Nombre","Dorsal","Posición","Partidos","Goles","Asistencias","Amarillas","Rojas","Goles por partido"];
- const rows=players.map(p=>[
-  p.name,p.number,p.position,p.matches,p.goals,p.assists,p.yellow,p.red,
-  p.matches?(p.goals/p.matches).toFixed(2):"0.00"
- ]);
- const csv=[headers,...rows].map(row=>
-  row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")
- ).join("\r\n");
- const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="futbol-stats-plantilla.csv";
- a.click();
- URL.revokeObjectURL(url);
+function showTab(tab){
+ ["dashboard","players","manage"].forEach(t=>{
+  document.getElementById(t).classList.toggle("hidden",t!==tab);
+  const b=document.getElementById("tab"+t.charAt(0).toUpperCase()+t.slice(1));
+  b.classList.toggle("active",t===tab);
+  b.classList.toggle("secondary",t!==tab);
+ });
 }
 
-function render(){
- const sum=k=>players.reduce((t,p)=>t+Number(p[k]||0),0);
+function renderDashboard(){
+ const ps=players();
+ const sum=k=>ps.reduce((a,p)=>a+Number(p[k]||0),0);
  document.getElementById("totals").innerHTML=[
- ["Jugadores",players.length],["Partidos",sum("matches")],
- ["Goles",sum("goals")],["Asistencias",sum("assists")],
- ["Amarillas",sum("yellow")],["Rojas",sum("red")]
- ].map(([l,v])=>`<div class="stat"><strong>${v}</strong>${l}</div>`).join("");
+ ["Jugadores",ps.length],["Partidos",sum("matches")],["Goles",sum("goals")],
+ ["Asistencias",sum("assists")],["Amarillas",sum("yellow")],["Rojas",sum("red")]
+ ].map(([n,v])=>`<div class="stat"><strong>${v}</strong>${n}</div>`).join("");
+ const sorted=[...ps].sort((a,b)=>b.goals-a.goals);
+ document.getElementById("ranking").innerHTML=sorted.length?
+ sorted.map(p=>`<tr><td>${safeName(p.name)}</td><td>${p.goals}</td><td>${p.matches}</td></tr>`).join(""):'<tr><td colspan="3">Todavía no hay jugadores.</td></tr>';
+}
 
- const sorted=players.map((p,i)=>({...p,index:i}))
- .sort((a,b)=>Number(b.goals)-Number(a.goals)||a.name.localeCompare(b.name));
-
- document.getElementById("ranking").innerHTML=sorted.length
- ?sorted.map((p,i)=>`<tr><td class="rank">${i+1}º</td><td>${escapeHTML(p.name)}</td><td>${p.goals}</td><td>${p.matches}</td><td>${p.matches?(p.goals/p.matches).toFixed(2):"0.00"}</td></tr>`).join("")
- :'<tr><td colspan="5">Todavía no hay jugadores.</td></tr>';
-
- const assists=[...players].sort((a,b)=>Number(b.assists)-Number(a.assists)||a.name.localeCompare(b.name));
- document.getElementById("assistRanking").innerHTML=assists.length
- ?assists.map((p,i)=>`<tr><td class="rank">${i+1}º</td><td>${escapeHTML(p.name)}</td><td>${p.assists||0}</td></tr>`).join("")
- :'<tr><td colspan="3">Todavía no hay jugadores.</td></tr>';
-
- const search=document.getElementById("search").value.toLowerCase().trim();
- const position=document.getElementById("filterPosition").value;
- const filtered=players.map((p,i)=>({...p,index:i})).filter(p=>
-  (!position||p.position===position)&&
-  (!search||p.name.toLowerCase().includes(search)||String(p.number).includes(search))
- );
-
- document.getElementById("players").innerHTML=filtered.length
- ?filtered.map(p=>`
+function renderPlayers(){
+ const search=(document.getElementById("search").value||"").toLowerCase();
+ const ps=players().filter(p=>p.name.toLowerCase().includes(search)||String(p.number).includes(search));
+ document.getElementById("playerList").innerHTML=ps.length?ps.map(p=>`
  <article class="player">
- <h3>${escapeHTML(p.name)} ${p.number!==""?"#"+escapeHTML(String(p.number)):""}</h3>
- <p class="muted">${escapeHTML(p.position)}</p>
+ <h3>${safeName(p.name)} ${p.number!==""?"#"+safeName(p.number):""}</h3>
+ <p class="muted">${safeName(p.position)}</p>
  <div class="stats">
  <div class="stat"><strong>${p.matches}</strong>Partidos</div>
  <div class="stat"><strong>${p.goals}</strong>Goles</div>
- <div class="stat"><strong>${p.assists||0}</strong>Asistencias</div>
+ <div class="stat"><strong>${p.assists}</strong>Asistencias</div>
  <div class="stat"><strong>${p.matches?(p.goals/p.matches).toFixed(2):"0.00"}</strong>Goles/partido</div>
- <div class="stat"><strong>${p.yellow||0}</strong>Amarillas</div>
- <div class="stat"><strong>${p.red||0}</strong>Rojas</div>
+ <div class="stat"><strong>${p.yellow}</strong>Amarillas</div>
+ <div class="stat"><strong>${p.red}</strong>Rojas</div>
  </div>
- <button onclick="editPlayer(${p.index})">Editar</button>
- <button class="delete" onclick="removePlayer(${p.index})">Eliminar</button>
- </article>`).join("")
- :'<p class="muted">No se han encontrado jugadores.</p>';
+ <button onclick="editPlayer('${p.id}')">Editar</button>
+ <button class="danger" onclick="removePlayer('${p.id}')">Eliminar</button>
+ </article>`).join(""):'<p class="muted">No hay jugadores en esta temporada.</p>';
 }
 
-save();
+function renderManage(){
+ document.getElementById("clubList").innerHTML=db.clubs.map(c=>`
+ <p><strong>${safeName(c.name)}</strong> · ${c.teams.length} equipo(s)</p>`).join("")||"No hay clubes.";
+ const team=currentTeam();
+ document.getElementById("seasonInfo").innerHTML=team?`
+ <p><strong>${safeName(team.name)}</strong></p>
+ <p>Temporadas: ${team.seasons.map(s=>safeName(s.name)).join(", ")}</p>`:"No hay equipo seleccionado.";
+}
+
+function render(){
+ renderSelectors();renderDashboard();renderPlayers();renderManage();
+}
+function exportBackup(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="futbol-stats-backup.json";a.click();
+ URL.revokeObjectURL(url);
+}
+document.getElementById("backupFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const imported=JSON.parse(await file.text());
+  if(!imported||!Array.isArray(imported.clubs))throw new Error();
+  if(!confirm("La importación sustituirá los datos actuales. ¿Continuar?"))return;
+  db=imported;save();alert("Copia importada correctamente.");
+ }catch(err){alert("El archivo no es una copia válida de Fútbol Stats.");}
+ e.target.value="";
+});
+
+load();
+render();
 </script>
 </body>
 </html>
