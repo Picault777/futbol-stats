@@ -2,216 +2,194 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fútbol Stats</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 24px 16px;
-      background: #101827;
-      color: #f8fafc;
-      font-family: Arial, sans-serif;
-    }
-    .container { max-width: 850px; margin: auto; }
-    h1 { color: #38d99b; margin-bottom: 5px; }
-    .subtitle { color: #aab6c8; margin-top: 0; }
-    .panel, .player {
-      background: #1c293b;
-      border: 1px solid #304158;
-      border-radius: 12px;
-      padding: 18px;
-      margin: 18px 0;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 12px;
-    }
-    label { display: block; font-size: 13px; color: #b9c6d8; }
-    input, select {
-      width: 100%;
-      margin-top: 6px;
-      padding: 11px;
-      border-radius: 7px;
-      border: 1px solid #43536b;
-      background: #101827;
-      color: white;
-    }
-    button {
-      background: #38d99b;
-      color: #10251e;
-      border: 0;
-      border-radius: 7px;
-      padding: 12px 17px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 14px;
-    }
-    .delete { background: #ef6262; color: white; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 10px;
-    }
-    .stat {
-      background: #101827;
-      padding: 14px;
-      border-radius: 9px;
-    }
-    .stat strong { display: block; font-size: 25px; color: #38d99b; }
-    .player h3 { margin-top: 0; }
-    .muted { color: #aab6c8; font-size: 13px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fútbol Stats</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:#101827;color:#f8fafc;font-family:Arial,sans-serif}
+.container{max-width:900px;margin:auto}
+h1{color:#38d99b;margin-bottom:5px}
+.subtitle,.muted{color:#aab6c8}
+.panel,.player{background:#1c293b;border:1px solid #304158;border-radius:12px;padding:18px;margin:18px 0}
+.grid,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+label{display:block;font-size:13px;color:#b9c6d8}
+input,select{width:100%;margin-top:6px;padding:11px;border-radius:7px;border:1px solid #43536b;background:#101827;color:white}
+button{background:#38d99b;color:#10251e;border:0;border-radius:7px;padding:11px 15px;font-weight:bold;cursor:pointer;margin:8px 5px 0 0}
+.secondary{background:#43536b;color:white}
+.delete{background:#ef6262;color:white}
+.stat{background:#101827;padding:14px;border-radius:9px}
+.stat strong{display:block;font-size:24px;color:#38d99b}
+.player h3{margin-top:0}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #304158}
+th{color:#38d99b}
+.table-wrap{overflow-x:auto}
+.rank{color:#38d99b;font-weight:bold}
+</style>
 </head>
 <body>
 <div class="container">
-  <h1>⚽ FÚTBOL STATS</h1>
-  <p class="subtitle">Estadísticas y rendimiento de tu plantilla · v0.2</p>
+<h1>⚽ FÚTBOL STATS</h1>
+<p class="subtitle">Estadísticas y rendimiento de tu plantilla · v0.3</p>
 
-  <section class="panel">
-    <h2>Añadir jugador</h2>
-    <form id="playerForm">
-      <div class="grid">
-        <label>Nombre
-          <input id="name" required placeholder="Nombre del jugador">
-        </label>
-        <label>Dorsal
-          <input id="number" type="number" min="0" placeholder="10">
-        </label>
-        <label>Posición
-          <select id="position">
-            <option>Portero</option>
-            <option>Defensa</option>
-            <option>Centrocampista</option>
-            <option>Delantero</option>
-          </select>
-        </label>
-        <label>Partidos
-          <input id="matches" type="number" min="0" value="0" required>
-        </label>
-        <label>Goles
-          <input id="goals" type="number" min="0" value="0" required>
-        </label>
-        <label>Asistencias
-          <input id="assists" type="number" min="0" value="0" required>
-        </label>
-        <label>Amarillas
-          <input id="yellow" type="number" min="0" value="0" required>
-        </label>
-        <label>Rojas
-          <input id="red" type="number" min="0" value="0" required>
-        </label>
-      </div>
-      <button type="submit">Añadir jugador</button>
-    </form>
-  </section>
+<section class="panel">
+<h2 id="formTitle">Añadir jugador</h2>
+<form id="playerForm">
+<div class="grid">
+<label>Nombre<input id="name" required></label>
+<label>Dorsal<input id="number" type="number" min="0"></label>
+<label>Posición<select id="position"><option>Portero</option><option>Defensa</option><option>Centrocampista</option><option>Delantero</option></select></label>
+<label>Partidos<input id="matches" type="number" min="0" value="0" required></label>
+<label>Goles<input id="goals" type="number" min="0" value="0" required></label>
+<label>Asistencias<input id="assists" type="number" min="0" value="0" required></label>
+<label>Amarillas<input id="yellow" type="number" min="0" value="0" required></label>
+<label>Rojas<input id="red" type="number" min="0" value="0" required></label>
+</div>
+<button type="submit" id="submitBtn">Añadir jugador</button>
+<button type="button" class="secondary" id="cancelBtn" hidden onclick="cancelEdit()">Cancelar edición</button>
+</form>
+</section>
 
-  <section class="panel">
-    <h2>Estadísticas de la plantilla</h2>
-    <div class="stats" id="totals"></div>
-  </section>
+<section class="panel">
+<h2>Estadísticas de la plantilla</h2>
+<div class="stats" id="totals"></div>
+</section>
 
-  <h2>Plantilla</h2>
-  <div id="players"></div>
+<section class="panel">
+<h2>🏆 Clasificación de goleadores</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Pos.</th><th>Jugador</th><th>Goles</th><th>Partidos</th><th>Goles/partido</th></tr></thead>
+<tbody id="ranking"></tbody>
+</table>
+</div>
+</section>
+
+<h2>Plantilla</h2>
+<div id="players"></div>
 </div>
 
 <script>
-  const KEY = "futbolStatsPlayers";
-  let players = JSON.parse(localStorage.getItem(KEY) || "[]");
+const KEY="futbolStatsPlayers";
+let players=[];
+let editingIndex=null;
 
-  // Recuperar datos de la versión anterior si existen.
-  if (!players.length) {
-    const oldData = localStorage.getItem("footballStats");
-    if (oldData) {
-      try {
-        const oldPlayers = JSON.parse(oldData);
-        if (Array.isArray(oldPlayers)) {
-          players = oldPlayers.map(p => ({
-            name: p.name || p.nombre || "Jugador",
-            number: "",
-            position: "Centrocampista",
-            matches: Number(p.matches ?? p.partidos ?? 0),
-            goals: Number(p.goals ?? p.goles ?? 0),
-            assists: 0, yellow: 0, red: 0
-          }));
-        }
-      } catch (e) {}
-    }
+try {
+ players=JSON.parse(localStorage.getItem(KEY)||"[]");
+ if(!Array.isArray(players))players=[];
+} catch(e){players=[];}
+
+if(!players.length){
+ try{
+  const old=JSON.parse(localStorage.getItem("footballStats")||"[]");
+  if(Array.isArray(old)){
+   players=old.map(p=>({
+    name:p.name||p.nombre||"Jugador",number:"",
+    position:"Centrocampista",
+    matches:Number(p.matches??p.partidos??0),
+    goals:Number(p.goals??p.goles??0),
+    assists:0,yellow:0,red:0
+   }));
   }
+ }catch(e){}
+}
 
-  function save() {
-    localStorage.setItem(KEY, JSON.stringify(players));
-    render();
-  }
+function escapeHTML(v){
+ return String(v).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
 
-  document.getElementById("playerForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const number = document.getElementById("number").value;
-    players.push({
-      name: document.getElementById("name").value.trim(),
-      number,
-      position: document.getElementById("position").value,
-      matches: Number(document.getElementById("matches").value),
-      goals: Number(document.getElementById("goals").value),
-      assists: Number(document.getElementById("assists").value),
-      yellow: Number(document.getElementById("yellow").value),
-      red: Number(document.getElementById("red").value)
-    });
-    e.target.reset();
-    ["matches","goals","assists","yellow","red"].forEach(id =>
-      document.getElementById(id).value = 0
-    );
-    save();
-  });
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(players));
+ render();
+}
 
-  function render() {
-    const sum = key => players.reduce((total, p) => total + Number(p[key] || 0), 0);
-    document.getElementById("totals").innerHTML = [
-      ["Jugadores", players.length],
-      ["Partidos", sum("matches")],
-      ["Goles", sum("goals")],
-      ["Asistencias", sum("assists")],
-      ["Amarillas", sum("yellow")],
-      ["Rojas", sum("red")]
-    ].map(([label, value]) =>
-      `<div class="stat"><strong>${value}</strong><span>${label}</span></div>`
-    ).join("");
+document.getElementById("playerForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const p={
+  name:document.getElementById("name").value.trim(),
+  number:document.getElementById("number").value,
+  position:document.getElementById("position").value,
+  matches:Number(document.getElementById("matches").value),
+  goals:Number(document.getElementById("goals").value),
+  assists:Number(document.getElementById("assists").value),
+  yellow:Number(document.getElementById("yellow").value),
+  red:Number(document.getElementById("red").value)
+ };
+ if(editingIndex===null)players.push(p);
+ else players[editingIndex]=p;
+ resetForm();
+ save();
+});
 
-    document.getElementById("players").innerHTML = players.length
-      ? players.map((p, i) => `
-        <article class="player">
-          <h3>${escapeHTML(p.name)} ${p.number !== "" ? "#" + escapeHTML(String(p.number)) : ""}</h3>
-          <p class="muted">${escapeHTML(p.position || "Sin posición")}</p>
-          <div class="stats">
-            <div class="stat"><strong>${p.matches}</strong>Partidos</div>
-            <div class="stat"><strong>${p.goals}</strong>Goles</div>
-            <div class="stat"><strong>${p.assists || 0}</strong>Asistencias</div>
-            <div class="stat"><strong>${p.matches ? (p.goals / p.matches).toFixed(2) : "0.00"}</strong>Goles/partido</div>
-            <div class="stat"><strong>${p.yellow || 0}</strong>Amarillas</div>
-            <div class="stat"><strong>${p.red || 0}</strong>Rojas</div>
-          </div>
-          <button class="delete" onclick="removePlayer(${i})">Eliminar jugador</button>
-        </article>
-      `).join("")
-      : '<p class="muted">Todavía no hay jugadores. Añade el primero.</p>';
-  }
+function editPlayer(i){
+ const p=players[i];
+ editingIndex=i;
+ ["name","number","position","matches","goals","assists","yellow","red"].forEach(k=>{
+  document.getElementById(k).value=p[k]??"";
+ });
+ document.getElementById("formTitle").textContent="Editar jugador";
+ document.getElementById("submitBtn").textContent="Guardar cambios";
+ document.getElementById("cancelBtn").hidden=false;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
 
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, c => ({
-      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-    }[c]));
-  }
+function resetForm(){
+ document.getElementById("playerForm").reset();
+ ["matches","goals","assists","yellow","red"].forEach(k=>document.getElementById(k).value=0);
+ editingIndex=null;
+ document.getElementById("formTitle").textContent="Añadir jugador";
+ document.getElementById("submitBtn").textContent="Añadir jugador";
+ document.getElementById("cancelBtn").hidden=true;
+}
 
-  function removePlayer(index) {
-    if (confirm("¿Quieres eliminar este jugador?")) {
-      players.splice(index, 1);
-      save();
-    }
-  }
+function cancelEdit(){resetForm();}
 
+function removePlayer(i){
+ if(confirm("¿Quieres eliminar a "+players[i].name+"?")){
+  players.splice(i,1);
+  resetForm();
   save();
+ }
+}
+
+function render(){
+ const sum=k=>players.reduce((t,p)=>t+Number(p[k]||0),0);
+ document.getElementById("totals").innerHTML=[
+ ["Jugadores",players.length],["Partidos",sum("matches")],
+ ["Goles",sum("goals")],["Asistencias",sum("assists")],
+ ["Amarillas",sum("yellow")],["Rojas",sum("red")]
+ ].map(([l,v])=>`<div class="stat"><strong>${v}</strong>${l}</div>`).join("");
+
+ const sorted=players.map((p,i)=>({...p,index:i}))
+ .sort((a,b)=>Number(b.goals)-Number(a.goals)||a.name.localeCompare(b.name));
+
+ document.getElementById("ranking").innerHTML=sorted.length
+ ?sorted.map((p,i)=>`<tr><td class="rank">${i+1}º</td><td>${escapeHTML(p.name)}</td><td>${p.goals}</td><td>${p.matches}</td><td>${p.matches?(p.goals/p.matches).toFixed(2):"0.00"}</td></tr>`).join("")
+ :'<tr><td colspan="5">Todavía no hay jugadores.</td></tr>';
+
+ document.getElementById("players").innerHTML=players.length
+ ?players.map((p,i)=>`
+ <article class="player">
+ <h3>${escapeHTML(p.name)} ${p.number!==""?"#"+escapeHTML(String(p.number)):""}</h3>
+ <p class="muted">${escapeHTML(p.position)}</p>
+ <div class="stats">
+ <div class="stat"><strong>${p.matches}</strong>Partidos</div>
+ <div class="stat"><strong>${p.goals}</strong>Goles</div>
+ <div class="stat"><strong>${p.assists||0}</strong>Asistencias</div>
+ <div class="stat"><strong>${p.matches?(p.goals/p.matches).toFixed(2):"0.00"}</strong>Goles/partido</div>
+ <div class="stat"><strong>${p.yellow||0}</strong>Amarillas</div>
+ <div class="stat"><strong>${p.red||0}</strong>Rojas</div>
+ </div>
+ <button onclick="editPlayer(${i})">Editar</button>
+ <button class="delete" onclick="removePlayer(${i})">Eliminar</button>
+ </article>`).join("")
+ :'<p class="muted">Todavía no hay jugadores.</p>';
+}
+
+save();
 </script>
 </body>
 </html>
